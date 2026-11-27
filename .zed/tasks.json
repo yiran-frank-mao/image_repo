@@ -1,0 +1,12 @@
+[
+    {
+        "label": "build",
+        "command": "python3 \"$ZED_WORKTREE_ROOT/tex2svg/tex_file_to_svg.py\" \"$ZED_FILE\" --github-repo \"$(git remote get-url origin | sed 's/\\.git$//')\"",
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "shell": {
+            "program": "sh"
+        },
+        "reveal": "no_focus",
+        "use_new_terminal": false
+    }
+]
