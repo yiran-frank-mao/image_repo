@@ -1,0 +1,13 @@
+% https://q.uiver.app/#q=WzAsMyxbMCwyLCJcXG9wZXJhdG9ybmFtZXtBYn0oRykiXSxbMCwwLCJHIl0sWzIsMiwiQSJdLFsxLDAsIiIsMCx7InN0eWxlIjp7ImhlYWQiOnsibmFtZSI6ImVwaSJ9fX1dLFswLDIsIlxcdGlsZGV7Zn0iLDAseyJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJkYXNoZWQifX19XSxbMSwyLCJmIl1d
+\documentclass[tikz]{standalone}
+\input{preambles}
+\begin{document}
+\begin{tikzcd}
+	G && \\
+	\\
+	{\operatorname{Ab}(G)} && A
+	\arrow[two heads, from=1-1, to=3-1]
+	\arrow["f", from=1-1, to=3-3]
+	\arrow["{\tilde{f}}", dashed, from=3-1, to=3-3]
+\end{tikzcd}
+\end{document}
