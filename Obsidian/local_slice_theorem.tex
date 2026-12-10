@@ -1,0 +1,105 @@
+\documentclass[tikz,border=8pt]{standalone}
+\input{preambles}
+\usetikzlibrary{arrows.meta}
+
+% psi = phi^{-1}: slice coordinates (u,v) |-> point of M (drawn in the plane)
+% The slice {v = 0} is sent onto S.
+\tikzset{
+  declare function={
+    psix(\u,\v) = 1.1*\u + 0.25*\v;
+    psiy(\u,\v) = 0.9*\v + 0.35*sin(60*\u) + 0.08*\u*\u;
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Stealth,
+    Sstyle/.style={very thick, red!75!black},
+    grid/.style={blue!45, thin},
+    Ufill/.style={fill=blue!8, draw=blue!70!black, thick},
+  ]
+
+  % ---------------- Left: the manifold M ----------------
+  \begin{scope}
+    \draw[thick, fill=gray!8]
+      plot[smooth cycle, tension=0.8] coordinates
+      {(-4.3,0.3) (-3.6,2.3) (-1.2,2.8) (1.5,2.5) (3.9,2.7) (4.6,0.6)
+       (3.8,-2.2) (1.0,-2.7) (-1.8,-2.4) (-3.9,-1.9)};
+    \node at (-3.3,2.0) {$M$};
+
+    % chart domain U = psi(disk of radius 1.4)
+    \path[Ufill]
+      plot[domain=0:360, samples=120, smooth, variable=\t]
+      ({psix(1.4*cos(\t),1.4*sin(\t))},{psiy(1.4*cos(\t),1.4*sin(\t))}) -- cycle;
+
+    % curved coordinate grid inside U
+    \begin{scope}
+      \clip plot[domain=0:360, samples=120, smooth, variable=\t]
+        ({psix(1.4*cos(\t),1.4*sin(\t))},{psiy(1.4*cos(\t),1.4*sin(\t))}) -- cycle;
+      \foreach \c in {-1.2,-0.8,-0.4,0.4,0.8,1.2}{
+        \draw[grid] plot[domain=-1.5:1.5, samples=50, smooth, variable=\s]
+          ({psix(\s,\c)},{psiy(\s,\c)});
+        \draw[grid] plot[domain=-1.5:1.5, samples=50, smooth, variable=\s]
+          ({psix(\c,\s)},{psiy(\c,\s)});
+      }
+      \draw[grid] plot[domain=-1.5:1.5, samples=50, smooth, variable=\s]
+          ({psix(0,\s)},{psiy(0,\s)});
+    \end{scope}
+    \draw[blue!70!black, thick]
+      plot[domain=0:360, samples=120, smooth, variable=\t]
+      ({psix(1.4*cos(\t),1.4*sin(\t))},{psiy(1.4*cos(\t),1.4*sin(\t))}) -- cycle;
+
+    % the subset S
+    \draw[red!60, thick]
+      plot[domain=-3.2:-1.4, samples=60, smooth, variable=\s]
+      ({psix(\s,0)},{psiy(\s,0)});
+    \draw[red!60, thick]
+      plot[domain=1.4:3.1, samples=60, smooth, variable=\s]
+      ({psix(\s,0)},{psiy(\s,0)});
+    \draw[Sstyle, line width=1.8pt]
+      plot[domain=-1.4:1.4, samples=60, smooth, variable=\s]
+      ({psix(\s,0)},{psiy(\s,0)});
+    \node[red!70!black] at ({psix(3.1,0)+0.3},{psiy(3.1,0)+0.05}) {$S$};
+
+    \fill (0,0) circle (2pt);
+    \node[below right=-1pt] at (0,0) {$p$};
+
+    \node[blue!70!black] at (1.2,1.85) {$U$};
+    \draw[<-, red!70!black] ({psix(-0.9,0)},{psiy(-0.9,0)-0.08}) -- (-1.6,-2.0)
+      node[below] {$U\cap S$};
+  \end{scope}
+
+  % ---------------- Right: phi(U) in R^m ----------------
+  \begin{scope}[xshift=10.5cm]
+    \draw[->, gray] (-2.6,0) -- (2.9,0) node[right, black] {$\mathbb{R}^k\times\{0\}^{m-k}$};
+    \draw[->, gray] (0,-2.3) -- (0,2.4) node[above, black] {$\{0\}^k\times\mathbb{R}^{m-k}$};
+
+    \fill[blue!8] (0,0) circle (1.4);
+    \foreach \c in {-1.2,-0.8,-0.4,0.4,0.8,1.2}{
+      \pgfmathsetmacro{\w}{sqrt(1.96-\c*\c)}
+      \draw[grid] (-\w,\c) -- (\w,\c);
+      \draw[grid] (\c,-\w) -- (\c,\w);
+    }
+    \draw[grid] (0,-1.4) -- (0,1.4);
+    \draw[blue!70!black, thick] (0,0) circle (1.4);
+
+    % the flat slice
+    \draw[Sstyle, line width=1.8pt] (-1.4,0) -- (1.4,0);
+    \fill (0,0) circle (2pt);
+    \node[below right=-1pt] at (0,0) {$\varphi(p)$};
+
+    \node[blue!70!black] at (1.25,1.35) {$\varphi(U)$};
+    \draw[<-, red!70!black] (-0.8,0.06) -- (-1.6,-2.0)
+      node[below, align=center]
+      {$\varphi(U\cap S)=\varphi(U)\cap\bigl(\mathbb{R}^k\times\{0\}^{m-k}\bigr)$};
+  \end{scope}
+
+  % ---------------- the chart map ----------------
+  \draw[->, very thick] (3.0,1.4) to[bend left=25]
+    node[above] {$\varphi$} node[below=2pt, font=\small] {smooth chart} (8.4,1.4);
+
+  % \node[align=center, font=\small] at (5.25,-3.9)
+  %   {In the chart $(U,\varphi)$ the subset $S$ becomes a flat $k$-dimensional slice:\\
+  %    straightening $S$ near $p$ $\;\Longleftrightarrow\;$ $S$ is an embedded $k$-submanifold of $M$.};
+\end{tikzpicture}
+\end{document}
