@@ -1,0 +1,99 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,calc,decorations.markings}
+
+% beta(t) = (sin 2t, sin t), t in radians
+\pgfmathsetmacro{\dl}{0.35}   % half-width of the colored parameter windows
+
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  declare function={bx(\s)=sin(deg(2*\s)); by(\s)=sin(deg(\s));},
+  curve/.style={line width=1.1pt, samples=150, variable=\s},
+  midarrow/.style={postaction={decorate}, decoration={markings,
+      mark=at position #1 with {\arrow{>}}}},
+]
+
+%==================== DOMAIN (-pi, pi) ====================
+% \begin{scope}[shift={(-8.6,0)}]
+%   \def\L{1.2} % 1 unit of t = 1.2 cm
+%   \draw[line width=0.9pt, gray!70] (-pi*\L,0) -- (pi*\L,0);
+%   % colored windows
+%   \draw[line width=3pt, red!75!black]   (-pi*\L,0) -- ({(-pi+\dl)*\L},0);
+%   \draw[line width=3pt, blue!75!black]  ({-\dl*\L},0) -- ({\dl*\L},0);
+%   \draw[line width=3pt, green!50!black] ({(pi-\dl)*\L},0) -- (pi*\L,0);
+%   % open endpoints
+%   \draw[fill=white, thick] (-pi*\L,0) circle (2.6pt);
+%   \draw[fill=white, thick] ( pi*\L,0) circle (2.6pt);
+%   \node[below=5pt] at (-pi*\L,0) {$-\pi$};
+%   \node[below=5pt] at ( pi*\L,0) {$\pi$};
+%   \draw (0,-0.12) -- (0,0.12) node[below=9pt] {$0$};
+%   % sequence t_n -> pi
+%   \foreach \s in {0.30,0.18,0.10,0.05}{
+%     \fill[orange!90!black] ({(pi-\s)*\L},0) circle (1.6pt);
+%   }
+%   \node[orange!90!black, above=4pt] at ({(pi-0.18)*\L},0) {$t_n\to\pi$};
+%   \node at (0,1.9) {domain $(-\pi,\pi)$};
+%   \node[align=center, font=\small] at (0,-1.3)
+%     {$\beta^{-1}(U)=(-\pi,-\pi+\delta)\cup(-\delta,\delta)\cup(\pi-\delta,\pi)$\\
+%      is \emph{disconnected}};
+% \end{scope}
+
+% % map arrow
+% \draw[->, thick] (-4.6,0.35) to[bend left=20] node[above] {$\beta$} (-3.3,0.35);
+
+%==================== IMAGE: figure eight ====================
+\begin{scope}[scale=2.3]
+  % axes
+  \draw[->, gray!60] (-1.35,0) -- (1.4,0) node[right] {$x$};
+  \draw[->, gray!60] (0,-1.3) -- (0,1.35) node[above] {$y$};
+
+  % neighbourhood U of beta(0)
+  \fill[yellow!25] (0,0) circle (0.78);
+  \draw[dashed, thick, orange!80!black] (0,0) circle (0.78);
+  \node[orange!80!black] at (-0.66,-0.66) {$U$};
+
+  % black middle parts
+  \draw[curve, domain={-pi+\dl}:{-\dl}, midarrow=0.5]
+     plot ({bx(\s)},{by(\s)});
+  \draw[curve, domain={\dl}:{pi-\dl}, midarrow=0.5]
+     plot ({bx(\s)},{by(\s)});
+
+  % colored parts near t = -pi, 0, pi
+  \draw[curve, red!75!black,   domain={-pi}:{-pi+\dl}] plot ({bx(\s)},{by(\s)});
+  \draw[curve, blue!75!black,  domain={-\dl}:{\dl}, midarrow=0.85]
+     plot ({bx(\s)},{by(\s)});
+  \draw[curve, green!50!black, domain={pi-\dl}:{pi}] plot ({bx(\s)},{by(\s)});
+
+  % image of the sequence t_n
+  \foreach \s in {0.30,0.18,0.10,0.05}{
+    \fill[orange!90!black] ({bx(pi-\s)},{by(pi-\s)}) circle (0.9pt);
+  }
+
+  % the point beta(0)
+  \fill (0,0) circle (1.3pt);
+  % \node[font=\small, fill=white, inner sep=1pt, rounded corners=1pt]
+  %    at (0.33,-0.08) {$\beta(0)$};
+
+  % labels
+  \node[font=\small, align=left, anchor=west] at (1.05,0.95)
+     {$t\to\pi^-$: \ $\beta(t)\to\beta(0)$};
+  \draw[->, green!50!black, thin] (1.05,0.95) to[bend right=25] (-0.35,0.25);
+  \node[font=\small, align=left, anchor=west] at (1.05,-0.95)
+     {$t\to-\pi^+$: \ $\beta(t)\to\beta(0)$};
+  \draw[->, red!75!black, thin] (1.05,-0.95) to[bend left=15] (0.35,-0.25);
+
+  \node at (0,1.7) {image $\beta(-\pi,\pi)\subset\mathbb{R}^2$};
+\end{scope}
+
+%==================== CAPTION ====================
+% \node[align=flush center, text width=16cm, font=\small] at (-3.2,-4.1) {%
+%   $\beta(t)=(\sin 2t,\ \sin t)$ is injective (the origin is hit only at $t=0$),
+%   and $\beta'(t)=(2\cos 2t,\ \cos t)\neq 0$, so $\beta$ is an injective immersion.\\[2pt]
+%   It is \textbf{not} an embedding: every neighbourhood $U$ of $\beta(0)$ in the image
+%   contains a ``cross'' with four arms, while a small interval around $0$ gives only two.
+%   Equivalently, $\beta(t_n)\to\beta(0)$ although $t_n\to\pi$ does not converge to $0$,
+%   so $\beta^{-1}\colon \beta(-\pi,\pi)\to(-\pi,\pi)$ is not continuous.};
+
+\end{tikzpicture}
+\end{document}
