@@ -1,24 +1,27 @@
-% https://q.uiver.app/#q=WzAsMTAsWzAsMCwiVSJdLFs0LDAsIlYiXSxbMCwxLCJcXHdpZGVoYXR7VX0iXSxbNCwxLCJcXHdpZGVoYXR7Vn0iXSxbMCwyLCJVJyJdLFs0LDIsIlYnIl0sWzIsMiwiVyAiXSxbMiwzLCJcXFJeayJdLFswLDMsIlxcUl5tIl0sWzQsMywiXFxSXm4iXSxbMCwxLCJGIl0sWzAsMiwiXFx2YXJwaGkiLDJdLFsxLDMsIlxccHNpIiwyXSxbMiwzLCJcXHdpZGVoYXR7Rn0iXSxbMiw0LCJIIiwyXSxbMyw1LCJHIiwyXSxbNCw2LCJcXHBpIl0sWzYsNywiXFxjYXAiLDIseyJvZmZzZXQiOi0yLCJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJub25lIn0sImhlYWQiOnsibmFtZSI6Im5vbmUifX19XSxbNiw1LCJcXGlvdGEiXSxbNSw5LCJcXGNhcCIsMix7Im9mZnNldCI6LTIsInN0eWxlIjp7ImJvZHkiOnsibmFtZSI6Im5vbmUifSwiaGVhZCI6eyJuYW1lIjoibm9uZSJ9fX1dLFs0LDgsIlxcY2FwIiwyLHsib2Zmc2V0IjotMiwic3R5bGUiOnsiYm9keSI6eyJuYW1lIjoibm9uZSJ9LCJoZWFkIjp7Im5hbWUiOiJub25lIn19fV0sWzQsNiwiKHgseSlcXG1hcHN0byB4IiwyLHsic3R5bGUiOnsiYm9keSI6eyJuYW1lIjoibm9uZSJ9LCJoZWFkIjp7Im5hbWUiOiJub25lIn19fV0sWzYsNSwieFxcbWFwc3RvKHgsMCkiLDIseyJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJub25lIn0sImhlYWQiOnsibmFtZSI6Im5vbmUifX19XV0=
+% https://q.uiver.app/#q=WzAsMTAsWzAsMCwiVSJdLFs0LDAsIlYiXSxbMCwxLCJcXHdpZGVoYXR7VX0iXSxbNCwxLCJcXHdpZGVoYXR7Vn0iXSxbMCwzLCJcXHdpZGVoYXR7VX0nIl0sWzQsMywiXFx3aWRlaGF0e1Z9JyJdLFsyLDMsIlcgIl0sWzIsNCwiXFxSXmsiXSxbMCw0LCJcXFJebSJdLFs0LDQsIlxcUl5uIl0sWzAsMSwiRiJdLFswLDIsIlxcdmFycGhpIiwyXSxbMSwzLCJcXHBzaSIsMl0sWzIsMywiXFx3aWRlaGF0e0Z9Il0sWzIsNCwiSCIsMl0sWzMsNSwiR157LTF9IiwyXSxbNCw2LCJcXHBpIl0sWzYsNywiXFxjYXAiLDIseyJvZmZzZXQiOi0yLCJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJub25lIn0sImhlYWQiOnsibmFtZSI6Im5vbmUifX19XSxbNiw1LCJcXGlvdGEiXSxbNSw5LCJcXGNhcCIsMix7Im9mZnNldCI6LTIsInN0eWxlIjp7ImJvZHkiOnsibmFtZSI6Im5vbmUifSwiaGVhZCI6eyJuYW1lIjoibm9uZSJ9fX1dLFs0LDgsIlxcY2FwIiwyLHsib2Zmc2V0IjotMiwic3R5bGUiOnsiYm9keSI6eyJuYW1lIjoibm9uZSJ9LCJoZWFkIjp7Im5hbWUiOiJub25lIn19fV0sWzQsNiwiKHgseSlcXG1hcHN0byB4IiwyLHsic3R5bGUiOnsiYm9keSI6eyJuYW1lIjoibm9uZSJ9LCJoZWFkIjp7Im5hbWUiOiJub25lIn19fV0sWzYsNSwieFxcbWFwc3RvKHgsMCkiLDIseyJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJub25lIn0sImhlYWQiOnsibmFtZSI6Im5vbmUifX19XSxbNCwzLCJcXHdpZGVoYXR7Rn0nIiwyLHsiY29sb3VyIjpbMCw2MCw2MF0sInN0eWxlIjp7ImJvZHkiOnsibmFtZSI6ImRhc2hlZCJ9fX0sWzAsNjAsNjAsMV1dLFs2LDMsIlxcd2lkZWhhdHtGfScnIiwyLHsiY29sb3VyIjpbMCw2MCw2MF0sInN0eWxlIjp7ImJvZHkiOnsibmFtZSI6ImRhc2hlZCJ9fX0sWzAsNjAsNjAsMV1dXQ==
 \documentclass[tikz]{standalone}
 \input{preambles}
 \begin{document}
 \begin{tikzcd}
 	U &&&& V \\
 	{\widehat{U}} &&&& {\widehat{V}} \\
-	{U'} && {W } && {V'} \\
+	\\
+	{\widehat{U}'} && {W } && {\widehat{V}'} \\
 	{\R^m} && {\R^k} && {\R^n}
 	\arrow["F", from=1-1, to=1-5]
 	\arrow["\varphi"', from=1-1, to=2-1]
 	\arrow["\psi"', from=1-5, to=2-5]
 	\arrow["{\widehat{F}}", from=2-1, to=2-5]
-	\arrow["H"', from=2-1, to=3-1]
-	\arrow["G"', from=2-5, to=3-5]
-	\arrow["\pi", from=3-1, to=3-3]
-	\arrow["{(x,y)\mapsto x}"', draw=none, from=3-1, to=3-3]
-	\arrow["\cap"', shift left=2, draw=none, from=3-1, to=4-1]
-	\arrow["\iota", from=3-3, to=3-5]
-	\arrow["{x\mapsto(x,0)}"', draw=none, from=3-3, to=3-5]
-	\arrow["\cap"', shift left=2, draw=none, from=3-3, to=4-3]
-	\arrow["\cap"', shift left=2, draw=none, from=3-5, to=4-5]
+	\arrow["H"', from=2-1, to=4-1]
+	\arrow["{G^{-1}}"', from=2-5, to=4-5]
+	\arrow["{\widehat{F}'}"', color={rgb,255:red,214;green,92;blue,92}, dashed, from=4-1, to=2-5]
+	\arrow["\pi", from=4-1, to=4-3]
+	\arrow["{(x,y)\mapsto x}"', draw=none, from=4-1, to=4-3]
+	\arrow["\cap"', shift left=2, draw=none, from=4-1, to=5-1]
+	\arrow["{\widehat{F}''}"', color={rgb,255:red,214;green,92;blue,92}, dashed, from=4-3, to=2-5]
+	\arrow["\iota", from=4-3, to=4-5]
+	\arrow["{x\mapsto(x,0)}"', draw=none, from=4-3, to=4-5]
+	\arrow["\cap"', shift left=2, draw=none, from=4-3, to=5-3]
+	\arrow["\cap"', shift left=2, draw=none, from=4-5, to=5-5]
 \end{tikzcd}
 \end{document}
