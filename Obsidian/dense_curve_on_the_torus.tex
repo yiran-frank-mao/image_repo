@@ -1,0 +1,197 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,decorations.markings,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+
+% Arrow marks for the side identifications of the square
+\tikzset{
+  single/.style={postaction={decorate},decoration={markings,
+    mark=at position .55 with {\arrow{Stealth[length=5pt]}}}},
+  double/.style={postaction={decorate},decoration={markings,
+    mark=at position .5 with {\arrow{Stealth[length=5pt]}},
+    mark=at position .6 with {\arrow{Stealth[length=5pt]}}}},
+}
+
+% Irrational slope (sqrt 2)
+\pgfmathsetmacro{\a}{sqrt(2)}
+
+% #1 = number of unit time-steps, #2 = line width, #3 = colour
+% Draws q(gamma([0,#1])) inside the unit square (to be used under a clip).
+% For t in [n,n+1], the image is the line y = a*x + frac(a*n), reduced mod 1.
+\newcommand{\winding}[3]{%
+  \foreach \n in {0,...,#1}{%
+    \pgfmathsetmacro{\c}{mod(\a*\n,1)}%
+    \foreach \j in {0,1,2}{%
+      \draw[#3,line width=#2] (0,\c-\j) -- (1,\c-\j+\a);
+    }%
+  }%
+}
+
+\begin{document}
+\begin{tikzpicture}[>=Stealth]
+
+%---------------------------------------------------------------
+% Panel 1: the line gamma(t) = (t, alpha t) in R^2
+%---------------------------------------------------------------
+\begin{scope}[scale=1.25]
+  % fundamental domain
+  \fill[blue!8] (0,0) rectangle (1,1);
+  % integer grid Z^2
+  \draw[gray!40] (-0.6,-0.6) grid (2.6,3.6);
+  \draw[->] (-0.7,0) -- (2.8,0) node[right] {$x$};
+  \draw[->] (0,-0.7) -- (0,3.8) node[above] {$y$};
+  \foreach \x in {0,1,2} \foreach \y in {0,1,2,3}
+    \fill[gray!70] (\x,\y) circle (1pt);
+  \draw[blue!8!black,thick] (0,0) rectangle (1,1);
+  % the line
+  \draw[red!75!black,very thick,domain=-0.4:2.5] plot (\x,{\a*\x});
+  \node[red!75!black,right] at (2.45,2.95) {$\gamma(t)=(t,\alpha t)$};
+  \node[below left] at (0,0) {\small $0$};
+  % \node at (1.25,-1.15) {$\R^{2}$};
+\end{scope}
+
+% the quotient map q
+\draw[->,thick] (4.1,2.2) to[bend left=20]
+  node[above] {$q\colon \R^{2}\to \R^{2}/\Z^{2}$} (6.2,2.2);
+
+%---------------------------------------------------------------
+% Panel 2: q o gamma on the torus, t in [0,6]
+%---------------------------------------------------------------
+% \begin{scope}[shift={(6.5,0.4)},scale=3.4]
+%   \begin{scope}
+%     \clip (0,0) rectangle (1,1);
+%     \winding{5}{1.1pt}{red!75!black}
+%   \end{scope}
+%   \draw[thick,single,blue!60!black] (0,0) -- (1,0);
+%   \draw[thick,single,blue!60!black] (0,1) -- (1,1);
+%   \draw[thick,double,blue!60!black] (0,0) -- (0,1);
+%   \draw[thick,double,blue!60!black] (1,0) -- (1,1);
+%   \fill (0,0) circle (0.35pt);
+%   \node[align=center] at (0.5,-0.22)
+%     {$q\circ\gamma\bigl([0,6]\bigr)\subset T^{2}$};
+%   \node[align=center,font=\small] at (0.5,1.16)
+%     {injective: $\alpha\notin\mathbb{Q}$};
+% \end{scope}
+
+%---------------------------------------------------------------
+% Panel 3: t in [0,80] -- the image becomes dense
+%---------------------------------------------------------------
+\begin{scope}[shift={(6.5,0.4)},scale=3.4]
+  \begin{scope}
+    \clip (0,0) rectangle (1,1);
+    \winding{40}{0.3pt}{red!75!black}
+  \end{scope}
+  \draw[thick,single,blue!60!black] (0,0) -- (1,0);
+  \draw[thick,single,blue!60!black] (0,1) -- (1,1);
+  \draw[thick,double,blue!60!black] (0,0) -- (0,1);
+  \draw[thick,double,blue!60!black] (1,0) -- (1,1);
+  % a small neighbourhood meeting infinitely many strands
+  \draw[black,very thick,fill=white,fill opacity=0.35] (0.62,0.38) circle (0.09);
+  \draw[->] (1.12,0.62) node[right,align=left,font=\small]
+     {every open set\\ meets infinitely\\ many strands}
+     to[bend right=15] (0.72,0.42);
+  \node[align=center] at (0.5,-0.22)
+    {image is dense};
+  \node[align=center,font=\small] at (0.5,1.16)
+    {not an embedding};
+\end{scope}
+
+% \draw[->,thick,dashed] (10.1,2.1) -- node[above,font=\small] {$t\to\infty$} (11.2,2.1);
+
+
+%---------------------------------------------------------------
+% Panel 4: the same curve on a shaded torus in R^3
+%---------------------------------------------------------------
+\pgfmathsetmacro{\Rt}{2}      % big radius
+\pgfmathsetmacro{\rt}{0.8}    % tube radius
+\pgfmathsetmacro{\az}{25}     % view azimuth
+\pgfmathsetmacro{\el}{32}     % view elevation
+\pgfmathtruncatemacro{\Nstr}{25} % draw q o gamma([0,Nstr]) = Nstr strands
+\pgfmathsetmacro{\eps}{0.007} % thickness of a strand (fraction of the tube)
+% light direction L and half-vector H (for a specular highlight)
+\pgfmathsetmacro{\vx}{sin(\az)*cos(\el)}
+\pgfmathsetmacro{\vy}{-cos(\az)*cos(\el)}
+\pgfmathsetmacro{\vz}{sin(\el)}
+\pgfmathsetmacro{\Lx}{-0.55}\pgfmathsetmacro{\Ly}{-0.45}\pgfmathsetmacro{\Lz}{0.70}
+\pgfmathsetmacro{\Hn}{sqrt((\Lx+\vx)^2+(\Ly+\vy)^2+(\Lz+\vz)^2)}
+\pgfmathsetmacro{\Hx}{(\Lx+\vx)/\Hn}
+\pgfmathsetmacro{\Hy}{(\Ly+\vy)/\Hn}
+\pgfmathsetmacro{\Hz}{(\Lz+\vz)/\Hn}
+
+% Strand n (t in [n,n+1]) is the line v = alpha*u + frac(n*alpha) on the torus.
+% Sort the offsets w_n = frac(n*alpha), n = 0..Nstr-1, by counting ranks.
+\pgfmathtruncatemacro{\Nm}{\Nstr-1}
+\newcount\strandrank
+\foreach \n in {0,...,\Nm}{%
+  \pgfmathsetmacro{\wn}{mod(\a*\n,1)}%
+  \global\strandrank=0
+  \foreach \m in {0,...,\Nm}{%
+    \pgfmathtruncatemacro{\cmp}{mod(\a*\m,1)<\wn}%
+    \ifnum\cmp=1 \global\advance\strandrank by 1 \fi
+  }%
+  \expandafter\xdef\csname wsorted\the\strandrank\endcsname{\wn}%
+}
+% Sample list in w: around each strand w_k four samples (grey, red, red, grey).
+% Sample j gets an extra integer 2j (grey) or 2j+1 (red) added: this is the
+% same point on the torus (v is measured in turns), keeps the list increasing,
+% and lets the plot recognise red samples as those with odd integer part.
+\gdef\wlist{}
+\foreach \k in {0,...,\Nm}{%
+  \edef\wa{\csname wsorted\k\endcsname}%
+  \pgfmathsetmacro{\sa}{\wa-\eps/3   + 2*(4*\k)}%     grey, just below
+  \pgfmathsetmacro{\sb}{\wa          + 2*(4*\k+1)+1}% red
+  \pgfmathsetmacro{\sc}{\wa+\eps     + 2*(4*\k+2)+1}% red
+  \pgfmathsetmacro{\sd}{\wa+4*\eps/3 + 2*(4*\k+3)}%   grey, just above
+  \xdef\wlist{\wlist\sa,\sb,\sc,\sd,}%
+}
+\pgfmathsetmacro{\slast}{1-\eps/3+2*(4*\Nstr)}
+\xdef\wlist{\wlist\slast}
+
+\draw[->,thick] (10.25,1.7) -- node[below,font=\small,align=center]
+  {glue opposite\\ sides} (13,1.7);
+
+% Sheared parametrisation of the torus: u = s, v = alpha*s + w (in turns).
+% Lines w = w_k are exactly the strands of q o gamma, so the curve is part
+% of the surface and z buffer=sort hides its back side correctly.
+\begin{axis}[name=torus, at={(12.5cm,-0.2cm)}, anchor=south west,
+    hide axis, view={\az}{\el}, axis equal image,
+    width=8.8cm, height=8.8cm, clip=false,
+    point meta min=0, point meta max=8,
+    colormap={torusred}{
+      % 0..3: grey surface (dark -> light),  6..8: red strands (dark -> light)
+      color=(black!88) color=(black!58) color=(black!22)
+      color=(white) color=(white) color=(red!20!black)
+      color=(red!45!black) color=(red!85!black) color=(red!55!white)},
+    declare function={
+      % unit normal of the torus at the point (X,Y,Z)
+      rho(\X,\Y)=sqrt(\X*\X+\Y*\Y);
+      nx(\X,\Y,\Z)=(\X-\Rt*\X/rho(\X,\Y))/\rt;
+      ny(\X,\Y,\Z)=(\Y-\Rt*\Y/rho(\X,\Y))/\rt;
+      nz(\X,\Y,\Z)=\Z/\rt;
+      dif(\X,\Y,\Z)=max(0,nx(\X,\Y,\Z)*\Lx+ny(\X,\Y,\Z)*\Ly+nz(\X,\Y,\Z)*\Lz);
+      spe(\X,\Y,\Z)=max(0,nx(\X,\Y,\Z)*\Hx+ny(\X,\Y,\Z)*\Hy+nz(\X,\Y,\Z)*\Hz)^30;
+      shade(\X,\Y,\Z)=min(1,0.06+0.72*dif(\X,\Y,\Z)+0.45*spe(\X,\Y,\Z));
+      U(\S)=360*\S; V(\W,\S)=360*(\a*\S+\W);
+      % red vertices (odd integer part) sit on a tube that is 0.1% fatter:
+      % that is how the colouring (point meta) recognises them
+      rr(\W)=\rt*(1+0.001*(mod(floor(\W),2)==1));
+      onstrand(\X,\Y,\Z)=(rho(\X,\Y)-\Rt)^2+\Z^2 > (\rt*1.0005)^2;
+    }]
+  \addplot3[surf, shader=interp, z buffer=sort,
+      samples at/.expanded={\wlist},
+      y domain=0:1, samples y=41,
+      point meta={onstrand(x,y,z) ? 6+2*shade(x,y,z) : 3*shade(x,y,z)}]
+    ({(\Rt+rr(x)*cos(V(x,y)))*cos(U(y))},
+     {(\Rt+rr(x)*cos(V(x,y)))*sin(U(y))},
+     {rr(x)*sin(V(x,y))});
+\end{axis}
+\node[below=-14pt, align=center] at (torus.south)
+  {$q\circ\gamma$ on $T^{2}\subset\R^{3}$:\\
+   winds densely around the torus};
+
+\end{tikzpicture}
+\end{document}
