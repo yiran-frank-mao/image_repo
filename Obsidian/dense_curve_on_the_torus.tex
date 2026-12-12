@@ -104,7 +104,11 @@
 
 
 %---------------------------------------------------------------
-% Panel 4: the same curve on a shaded torus in R^3
+% Panel 4: the same curve on the embedded torus in R^3
+%   (u,v) in [0,1]^2  |->  ((R + r cos 2pi v) cos 2pi u,
+%                           (R + r cos 2pi v) sin 2pi u,
+%                            r sin 2pi v)
+%   q o gamma(t) = (t, alpha t) mod Z^2
 %---------------------------------------------------------------
 \pgfmathsetmacro{\Rt}{2}      % big radius
 \pgfmathsetmacro{\rt}{0.8}    % tube radius
@@ -112,6 +116,12 @@
 \pgfmathsetmacro{\el}{32}     % view elevation
 \pgfmathtruncatemacro{\Nstr}{25} % draw q o gamma([0,Nstr]) = Nstr strands
 \pgfmathsetmacro{\eps}{0.007} % thickness of a strand (fraction of the tube)
+% \svgfriendlytrue : flat-shaded polygons only, so PDF->SVG converters keep
+%                    the torus as vector graphics (slightly faceted look)
+% \svgfriendlyfalse: smooth (Gouraud) shading; looks best in the PDF, but
+%                    SVG has no such shading, so converters turn it into a bitmap
+\newif\ifsvgfriendly
+\svgfriendlytrue
 % light direction L and half-vector H (for a specular highlight)
 \pgfmathsetmacro{\vx}{sin(\az)*cos(\el)}
 \pgfmathsetmacro{\vy}{-cos(\az)*cos(\el)}
@@ -135,26 +145,43 @@
   }%
   \expandafter\xdef\csname wsorted\the\strandrank\endcsname{\wn}%
 }
-% Sample list in w: around each strand w_k four samples (grey, red, red, grey).
-% Sample j gets an extra integer 2j (grey) or 2j+1 (red) added: this is the
-% same point on the torus (v is measured in turns), keeps the list increasing,
-% and lets the plot recognise red samples as those with odd integer part.
+% Sample list in w. Sample j gets an extra integer 2j (grey) or 2j+1 (red)
+% added: the same point on the torus (v is measured in turns), the list stays
+% increasing, and the plot recognises red samples by their odd integer part.
 \gdef\wlist{}
-\foreach \k in {0,...,\Nm}{%
-  \edef\wa{\csname wsorted\k\endcsname}%
-  \pgfmathsetmacro{\sa}{\wa-\eps/3   + 2*(4*\k)}%     grey, just below
-  \pgfmathsetmacro{\sb}{\wa          + 2*(4*\k+1)+1}% red
-  \pgfmathsetmacro{\sc}{\wa+\eps     + 2*(4*\k+2)+1}% red
-  \pgfmathsetmacro{\sd}{\wa+4*\eps/3 + 2*(4*\k+3)}%   grey, just above
-  \xdef\wlist{\wlist\sa,\sb,\sc,\sd,}%
-}
-\pgfmathsetmacro{\slast}{1-\eps/3+2*(4*\Nstr)}
+\ifsvgfriendly
+  % flat shading: per strand  w_k (red), w_k+eps (grey), and one more grey
+  % sample halfway to the next strand
+  \foreach \k in {0,...,\Nm}{%
+    \pgfmathtruncatemacro{\kk}{\k+1}%
+    \ifnum\k<\Nm \edef\wnext{\csname wsorted\kk\endcsname}\else\def\wnext{1}\fi
+    \edef\wa{\csname wsorted\k\endcsname}%
+    \pgfmathsetmacro{\sa}{\wa                 + 2*(3*\k)+1}% red
+    \pgfmathsetmacro{\sb}{\wa+\eps            + 2*(3*\k+1)}% grey
+    \pgfmathsetmacro{\sc}{(\wa+\eps+\wnext)/2 + 2*(3*\k+2)}% grey
+    \xdef\wlist{\wlist\sa,\sb,\sc,}%
+  }
+  \pgfmathsetmacro{\slast}{1+2*(3*\Nstr)}
+\else
+  % smooth shading: around each strand  grey, red, red, grey
+  \foreach \k in {0,...,\Nm}{%
+    \edef\wa{\csname wsorted\k\endcsname}%
+    \pgfmathsetmacro{\sa}{\wa-\eps/3   + 2*(4*\k)}%     grey, just below
+    \pgfmathsetmacro{\sb}{\wa          + 2*(4*\k+1)+1}% red
+    \pgfmathsetmacro{\sc}{\wa+\eps     + 2*(4*\k+2)+1}% red
+    \pgfmathsetmacro{\sd}{\wa+4*\eps/3 + 2*(4*\k+3)}%   grey, just above
+    \xdef\wlist{\wlist\sa,\sb,\sc,\sd,}%
+  }
+  \pgfmathsetmacro{\slast}{1-\eps/3+2*(4*\Nstr)}
+\fi
 \xdef\wlist{\wlist\slast}
 
 \draw[->,thick] (10.25,1.7) -- node[below,font=\small,align=center]
   {glue opposite\\ sides} (13,1.7);
 
-% Sheared parametrisation of the torus: u = s, v = alpha*s + w (in turns).
+
+% Sheared parametrisation of the torus: (w,s) in [0,1]^2,
+%   u = s,  v = alpha*s + w   (in turns).
 % Lines w = w_k are exactly the strands of q o gamma, so the curve is part
 % of the surface and z buffer=sort hides its back side correctly.
 \begin{axis}[name=torus, at={(12.5cm,-0.2cm)}, anchor=south west,
@@ -181,9 +208,10 @@
       rr(\W)=\rt*(1+0.001*(mod(floor(\W),2)==1));
       onstrand(\X,\Y,\Z)=(rho(\X,\Y)-\Rt)^2+\Z^2 > (\rt*1.0005)^2;
     }]
-  \addplot3[surf, shader=interp, z buffer=sort,
+  \addplot3[surf, z buffer=sort,
+      shader/.expanded=\ifsvgfriendly flat corner\else interp\fi,
       samples at/.expanded={\wlist},
-      y domain=0:1, samples y=41,
+      y domain=0:1, samples y=\ifsvgfriendly 53\else 41\fi,
       point meta={onstrand(x,y,z) ? 6+2*shade(x,y,z) : 3*shade(x,y,z)}]
     ({(\Rt+rr(x)*cos(V(x,y)))*cos(U(y))},
      {(\Rt+rr(x)*cos(V(x,y)))*sin(U(y))},
